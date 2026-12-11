@@ -46,4 +46,4 @@ The [.devcontainer/Dockerfile](.devcontainer/Dockerfile) adds a small layer on t
 docker build . -t psedoc/cpp-devcontainer:VERSION  # or
 docker build . -t psedoc/cpp-devcontainer:latest
 ```
-A new image will be automatically built on [Docker HUB](https://hub.docker.com/repository/docker/psedoc/cpp-devcontainer/general) when a tag is pushed.
+When a tag `v0.N` is pushed, the GitHub Actions workflow [release.yml](.github/workflows/release.yml) builds and smoke-tests the image and pushes it to [Docker Hub](https://hub.docker.com/repository/docker/psedoc/cpp-devcontainer/general) as `0.N` and `latest`.

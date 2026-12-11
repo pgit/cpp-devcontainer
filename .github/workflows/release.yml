@@ -1,0 +1,81 @@
+#
+# Build, smoke-test and push psedoc/cpp-devcontainer when a release tag is pushed.
+# Replaces the Docker Hub Automated Build (retired on 2027-04-01).
+#
+# git tag v0.N  ->  psedoc/cpp-devcontainer:0.N and :latest
+#
+# Needs in the GitHub repo settings (Settings > Secrets and variables > Actions):
+#   variable DOCKERHUB_USERNAME  Docker Hub user that owns the repository
+#   secret   DOCKERHUB_TOKEN     Docker Hub Personal Access Token with Read & Write
+#
+# A manual run (workflow_dispatch) builds and smoke-tests the image, but pushes only when run on a
+# release tag.
+#
+name: Release image
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
+env:
+  IMAGE: psedoc/cpp-devcontainer
+  IS_RELEASE: ${{ startsWith(github.ref, 'refs/tags/v') }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Image tags
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=match,pattern=^v(\d+\.\d+)$,group=1
+            type=raw,value=latest,enable=${{ env.IS_RELEASE }}
+
+      # Default docker driver (no setup-buildx-action): the image lands in the local image store,
+      # so it can be smoke-tested and then pushed without being built or exported twice.
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          pull: true
+          no-cache: true
+          push: false
+          load: true
+          tags: |
+            ${{ steps.meta.outputs.tags }}
+            cpp-devcontainer:smoke-test
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Smoke test
+        run: ./smoke-test.sh cpp-devcontainer:smoke-test
+
+      - name: Log in to Docker Hub
+        if: env.IS_RELEASE == 'true'
+        uses: docker/login-action@v4
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Push
+        if: env.IS_RELEASE == 'true'
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: |
+          for tag in $TAGS; do
+            docker push "$tag"
+          done

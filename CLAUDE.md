@@ -31,6 +31,8 @@ Versions are `0.N`. The next version is the newest entry in [CHANGELOG.md](CHANG
    Fixed). Write "Updated `X` to V." for pin bumps and "Rebuilt with `llvm` V." for the LLVM point
    version.
 6. **Ask the user before committing.** Commit message style: `CMake 4.4.5, llvm 23.1.4 rebuild, v0.31`.
-   Docker Hub builds automatically when a git tag (`v0.N`) is pushed, so only create or push the git
-   tag when the user says so.
-7. **Never push containers.** Tagging locally as `0.N` and `latest` is all that's needed.
+   Pushing a git tag `v0.N` runs [.github/workflows/release.yml](.github/workflows/release.yml), which
+   builds, smoke-tests and pushes `0.N` and `latest` to Docker Hub, so only create or push the git tag
+   when the user says so.
+7. **Never push containers** from this machine. Tagging locally as `0.N` and `latest` is all that's
+   needed; the workflow does the push.
