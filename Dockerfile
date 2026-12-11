@@ -83,7 +83,7 @@ ARG LIBCXX_PREFIX=/opt/libc++
 #
 # https://stackoverflow.com/questions/8486077/how-to-compile-link-boost-with-clang-libc
 #
-ARG BV=1.92.0
+ARG BV=1.93.0
 RUN wget -vv https://github.com/boostorg/boost/releases/download/boost-${BV}/boost-${BV}-cmake.tar.xz && \
     tar xJf boost-${BV}-cmake.tar.xz && \
     rm boost-${BV}-cmake.tar.xz && \
@@ -107,7 +107,7 @@ RUN wget -vv https://github.com/boostorg/boost/releases/download/boost-${BV}/boo
 #
 # recent CMake
 #
-ARG CMAKE_VERSION=4.4.5
+ARG CMAKE_VERSION=4.5.1
 RUN wget https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.sh -q -O /tmp/cmake-install.sh && \
     chmod u+x /tmp/cmake-install.sh && \
     mkdir /opt/cmake-${CMAKE_VERSION} && \
@@ -141,7 +141,7 @@ RUN wget https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cm
 #
 # ARG FMT_VERSION=10.2.1
 # ARG FMT_VERSION=11.1.4
-ARG FMT_VERSION=12.2.0
+ARG FMT_VERSION=12.2.1
 RUN wget https://github.com/fmtlib/fmt/releases/download/${FMT_VERSION}/fmt-${FMT_VERSION}.zip && \
     unzip fmt-${FMT_VERSION}.zip && \
     cd fmt-${FMT_VERSION} && \
@@ -221,7 +221,7 @@ RUN cd /opt && \
 ARG USERNAME=vscode
 RUN GDB=/usr/local/lib/gdb && \
     mkdir -p $GDB && cd $GDB && \
-    wget https://raw.githubusercontent.com/llvm/llvm-project/9a30ada53d5ef8d651c75795af2f6e9c48a1eecb/libcxx/utils/gdb/libcxx/printers.py && \
+    wget https://raw.githubusercontent.com/llvm/llvm-project/603d3608e598306b4d652912948a5d18345b12d5/libcxx/utils/gdb/libcxx/printers.py && \
     cd /home/${USERNAME} && \
     echo >>.gdbinit "python\nimport sys\nsys.path.insert(0, '$GDB')\nfrom printers import register_libcxx_printer_loader\nregister_libcxx_printer_loader()\nend" && \
     chown ${USERNAME} .gdbinit

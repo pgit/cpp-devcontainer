@@ -1,5 +1,13 @@
 # CHANGELOG.md
 
+## Version 0.33 (2026-12-11)
+### Changed
+- Updated `boost` to 1.93.
+- Updated `CMake` to 4.5.1.
+- Updated `fmtlib` to 12.2.1.
+- Updated the `libc++` GDB pretty printers to the current llvm-project `main` (includes the `std::pair` printer fix).
+- Rebuilt with `llvm` 23.1.8 and Debian 13.8.
+
 ## Version 0.32 (2026-11-05)
 ### Changed
 - Rebuilt with `llvm` 23.1.6 and Debian 13.7.
