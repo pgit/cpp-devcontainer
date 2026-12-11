@@ -4,7 +4,7 @@
 #
 # git tag v0.N  ->  psedoc/cpp-devcontainer:0.N and :latest
 #
-# Needs in the GitHub repo settings (Settings > Secrets and variables > Actions):
+# Needs in the GitHub environment "Docker Hub" (Settings > Environments):
 #   variable DOCKERHUB_USERNAME  Docker Hub user that owns the repository
 #   secret   DOCKERHUB_TOKEN     Docker Hub Personal Access Token with Read & Write
 #
@@ -33,6 +33,7 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    environment: Docker Hub
     steps:
       - uses: actions/checkout@v7
 
